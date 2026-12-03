@@ -1817,6 +1817,41 @@ td small, th small { display: block; color: var(--muted); font-size: 0.79rem; fo
   margin-top: 8px;
 }
 
+.student-survey-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  cursor: pointer;
+}
+.student-survey-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.student-survey-dialog { max-width: 760px; max-height: calc(100dvh - 32px); }
+.student-survey-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.student-survey-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px clamp(14px, 4vw, 26px);
+  border-bottom: 1px solid var(--line);
+}
+.student-survey-header h2 { margin: 0; font-size: clamp(1.05rem, 3vw, 1.35rem); }
+.student-survey-body { overflow: auto; overflow-wrap: anywhere; padding: 16px clamp(14px, 4vw, 26px); }
+.student-survey-body section + section { margin-top: 20px; }
+.student-survey-body h3 { margin: 0 0 8px; }
+.student-survey-body dt { font-weight: 650; }
+.student-survey-body dd { margin: 0 0 10px; white-space: pre-wrap; }
+.student-survey-skill { border-top: 1px solid var(--line); padding: 10px 0; }
+.student-survey-skill summary { cursor: pointer; }
+.student-survey-skill summary span { margin-inline-start: 8px; }
+.student-survey-answers { padding-inline-start: 22px; }
+.student-survey-answers li + li { margin-top: 10px; }
+.student-survey-answers p { margin: 4px 0 0; }
+
 .toast-stack {
   position: fixed;
   z-index: 40;

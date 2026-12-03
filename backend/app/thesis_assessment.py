@@ -40,6 +40,27 @@ def public_assessment():
             for key, track in TRACKS.items()]
 
 
+def review_assessment(profile):
+    version = profile.get('version')
+    banks = {}
+    if version == ASSESSMENT_VERSION:
+        banks = {key: track['questions'] for key, track in TRACKS.items()}
+    elif version == 'starter-v1':
+        banks = {key: questions for key, (_, questions) in ASSESSMENT.items()}
+    answers = profile.get('answers') or {}
+    tools = profile.get('tools') or {}
+    skills = []
+    for skill in profile.get('skills', []):
+        key = skill['id']
+        questions = []
+        for (prompt, options, correct), selected in zip(banks.get(key, ()), answers.get(key, ())):
+            if type(selected) is int and 0 <= selected < len(options):
+                questions.append({'prompt': prompt, 'selected': options[selected], 'correct': selected == correct})
+        skills.append({**skill, 'tools': tools.get(key, []), 'questions': questions})
+    return {'orientation': profile.get('orientation'), 'major': profile.get('major'),
+            'max_level': 3 if version == 'starter-v1' else 4, 'skills': skills}
+
+
 def assess(payload):
     survey, answers = payload.get('survey'), payload.get('answers')
     version = payload.get('version', 'starter-v1')
