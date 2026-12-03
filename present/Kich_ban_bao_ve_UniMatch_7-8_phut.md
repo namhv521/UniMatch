@@ -2,94 +2,128 @@
 
 **Hoàng Văn Nam · 11236160 · Lớp 65B · GVHD ThS. Nguyễn Quốc Thái**
 
-**Mốc tập nói 7:35**, gồm khoảng **2:00 demo** và **25 giây dự phòng** đến mốc 8:00. Lời thoại nằm trong khối trích dẫn. Phần *thao tác* dùng để nhìn nhanh khi tập.
+**Mốc tập nói 7:35**, gồm khoảng **1:55 demo** và **25 giây dự phòng** đến mốc 8:00. Lời thoại nằm trong khối trích dẫn. Phần *thao tác* dùng để nhìn nhanh khi tập.
 
 Slide đi kèm: [Slide thuyết trình UniMatch](Slide_ThuyetTrinh_UniMatch_11236160_HoangVanNam.pptx). Tập trả lời sau phần trình bày bằng [45 câu hỏi phản biện](45_cau_hoi_phan_bien_UniMatch.md).
 
 | Slide | Nội dung | Bắt đầu | Thời lượng |
 | --- | --- | ---: | ---: |
-| 1 | Chào và giới thiệu đề tài | 0:00 | 0:20 |
-| 2 | Bố cục | 0:20 | 0:15 |
+| 1 | Giới thiệu | 0:00 | 0:20 |
+| 2 | Nội dung trình bày | 0:20 | 0:15 |
 | 3 | Bối cảnh và bài toán | 0:35 | 0:45 |
-| 4 | Dữ liệu và E4 | 1:20 | 0:45 |
-| 5 | Hungarian, PPO và DQN | 2:05 | 0:55 |
-| 6 | Bố cục khóa luận và kiến trúc | 3:00 | 0:30 |
-| 7 | Ba vai trò và mô-đun chính | 3:30 | 0:30 |
-| 8 | Demo sinh viên và giảng viên | 4:00 | 1:05 |
-| 9 | Demo trưởng khoa | 5:05 | 0:55 |
-| 10 | Kết quả 2025.3 và kiểm thử | 6:00 | 0:55 |
-| 11 | Kết luận và hướng tiếp theo | 6:55 | 0:30 |
-| 12 | Cảm ơn | 7:25 | 0:10 |
+| 4 | Hướng nghiên cứu và phương pháp thực hiện | 1:20 | 0:45 |
+| 5 | Phương pháp phân bổ chi tiết | 2:05 | 0:55 |
+| 6 | Kiến trúc & Công nghệ hệ thống UniMatch | 3:00 | 0:35 |
+| 7 | Nội dung thực hiện: 3 Vai trò & 4 Mô-đun chính | 3:35 | 0:35 |
+| 8 | Demo trực tiếp: Cổng Sinh viên & Cổng Giảng viên | 4:10 | 1:05 |
+| 9 | Demo trực tiếp: Cổng Trưởng khoa | 5:15 | 0:50 |
+| 10 | Kết quả thực nghiệm (2025.3) & Kiểm thử | 6:05 | 0:50 |
+| 11 | Kết luận và Định hướng phát triển | 6:55 | 0:30 |
+| 12 | Kết thúc | 7:25 | 0:10 |
 
 ## Slide 1 · 0:00–0:20 · Giới thiệu
 
-> Kính thưa quý thầy cô trong Hội đồng. Em là Hoàng Văn Nam, sinh viên lớp 65B, chuyên ngành Công nghệ thông tin. Dưới sự hướng dẫn của Thạc sĩ Nguyễn Quốc Thái, em thực hiện khóa luận UniMatch, hệ thống hỗ trợ phân bổ sinh viên và giảng viên hướng dẫn khóa luận.
+> Kính thưa Quý Thầy/Cô trong Hội đồng chấm Khóa luận Tốt nghiệp. Em tên là Hoàng Văn Nam, sinh viên lớp 65B, chuyên ngành Công nghệ thông tin. Giảng viên hướng dẫn của em là thầy Nguyễn Quốc Thái. Hôm nay em xin phép trình bày về bài khóa luận của mình có tên là **Hệ thống hỗ trợ phân bổ sinh viên và giảng viên hướng dẫn khóa luận — UniMatch**.
 
-## Slide 2 · 0:20–0:35 · Bố cục
+---
 
-> Bài trình bày gồm bốn phần. Em sẽ bắt đầu với bối cảnh và ý nghĩa của đề tài, sau đó trình bày phương pháp, minh họa sản phẩm cùng kết quả thực nghiệm, rồi kết thúc bằng hướng phát triển.
+## Slide 2 · 0:20–0:35 · Nội dung trình bày
+
+> Bài trình bày gồm bốn phần. Em xin bắt đầu với bối cảnh của đề tài, sau đó trình bày hướng nghiên cứu và phương pháp thực hiện. Phần ba là kiến trúc hệ thống, sản phẩm thực tế và kết quả thực nghiệm. Cuối cùng là kết luận và hướng phát triển.
+
+*(Nhắc nhỏ: trên Slide 2 ở Canva/PowerPoint, bạn nhớ đổi chữ “Bố cục khóa luận” ở mục `03` thành “Kiến trúc hệ thống” cho khớp với Slide 6 mới.)*
+
+---
 
 ## Slide 3 · 0:35–1:20 · Bối cảnh và bài toán
 
-> Vào mỗi đợt phân công khóa luận, giảng viên gửi email và đăng thông báo trên website của khoa để hỏi sinh viên muốn làm đề tài gì, có kỹ năng nào và muốn được ai hướng dẫn. Nếu một bạn bỏ lỡ thông báo và chưa điền biểu mẫu, bạn có thể được chia về một giảng viên theo thứ tự tên trong danh sách.
+> Thực tế mỗi đợt phân công khóa luận tại khoa, em nhận thấy quy trình hiện tại đang khá thủ công và gặp nhiều bất cập: giảng viên vừa phải gửi email vừa phải đăng thông báo trên website của khoa để khảo sát kỹ năng, đề tài dự kiến và nguyện vọng của sinh viên.
 >
-> Ví dụ, một bạn muốn làm đề tài về xử lý ngôn ngữ nhưng thông tin đó chưa đến được người phân công. Bạn vẫn có người hướng dẫn, nhưng có thể phải đổi hướng đề tài hoặc mất thêm thời gian để thống nhất cách làm.
+> Tuy nhiên, có một số sinh viên vì lý do nào đó không nhận được email hoặc không tìm thấy bài đăng trên web khoa, đồng nghĩa không điền được form khảo sát đó; theo quy trình hiện tại, các bạn sẽ được chia đều cho giảng viên theo thứ tự tên từ trên xuống dưới. Cách chia cơ học như vậy khiến sinh viên và giảng viên dễ có nhiều điểm chưa phù hợp với nhau, gây khó khăn từ khâu giao tiếp đến phương pháp làm bài. Do đó, em xây dựng hệ thống **UniMatch** để số hóa và tối ưu toàn bộ quy trình này.
+
+---
+
+## Slide 4 · 1:20–2:05 · Hướng nghiên cứu và phương pháp thực hiện
+
+> Để giải quyết bài toán trên, hướng nghiên cứu của em gồm ba phần nối tiếp: chuẩn hóa dữ liệu theo học kỳ, đo mức độ tương thích chuyên môn, và tối ưu phân bổ toàn đợt theo chỉ tiêu.
 >
-> Từ tình huống đó, em xây dựng UniMatch để khoa tập trung hồ sơ và nguyện vọng, rồi đề xuất cách ghép theo chuyên môn và chỉ tiêu để trưởng khoa xem xét trước khi công bố.
-
-## Slide 4 · 1:20–2:05 · Dữ liệu và E4
-
-> Để biết một sinh viên phù hợp với giảng viên nào, em bắt đầu từ hồ sơ 17 giảng viên trong khoa và các khóa luận công khai đến tháng 8 năm 2026. V1 gộp dữ liệu lịch sử từ nhiều năm, còn V2 và V3 tương ứng với kỳ 2025.1 và 2025.2. Em giữ riêng 19 hồ sơ kỳ 2025.3 và chỉ dùng để đánh giá sau khi đã chốt mô hình, tránh đưa dữ liệu kỳ sau vào huấn luyện.
+> Thứ nhất về dữ liệu, em sử dụng hồ sơ của 17 giảng viên và các khóa luận công khai đến tháng 8 năm 2026, chia theo học kỳ để chống rò rỉ tương lai: từ cuối năm 2024 trở về trước vào tập V1, nối tiếp V2, V3 và giữ riêng 19 hồ sơ kỳ 2025.3 để đánh giá độc lập. Hồ sơ sinh viên được chuẩn hóa theo bộ 133 khái niệm.
 >
-> Ở bên phải slide là E4, hồ sơ kết hợp đề tài đã chuẩn hóa, lĩnh vực quan tâm và kỹ năng công nghệ. Em dùng TF-IDF để biểu diễn văn bản, rồi dùng cosine để tính độ tương đồng. Trên giao diện, các cặp dưới mốc 15 phần trăm được đánh dấu để rà soát thêm. Từ ma trận điểm này, bước tiếp theo là phân bổ theo chỉ tiêu.
-
-*Nếu hội đồng hỏi về bảng dữ liệu: V1–V3 có 178 hồ sơ huấn luyện và 46 hồ sơ validation. Bộ TF-IDF được khớp trên 87 hồ sơ huấn luyện V1 rồi giữ cố định qua các kỳ.*
-
-## Slide 5 · 2:05–3:00 · Phương pháp phân bổ
-
-> Em dùng Hungarian làm mốc tối ưu tĩnh. Thuật toán nhìn toàn bộ đợt cùng lúc và chọn phương án có tổng điểm mục tiêu cao nhất trong các phương án hợp lệ. Với PPO và DQN, em xét lần lượt từng sinh viên. Trạng thái 420 chiều mô tả điểm tương thích, nguyện vọng, chỉ tiêu còn lại và mức độ đầy đủ của dữ liệu.
+> Thứ hai để đo độ phù hợp, hệ thống gộp đề tài, lĩnh vực và kỹ năng thành hồ sơ E4, mã hóa bằng bộ TF-IDF cố định trên 87 hồ sơ V1 rồi tính điểm cosine, kèm mốc 15 phần trăm để nhận biết các cặp cần rà soát thêm.
 >
-> Trước mỗi bước, mặt nạ loại những lựa chọn không hợp lệ và kiểm tra xem các sinh viên phía sau còn ghép đủ được hay không. Ví dụ, nếu bạn sau chỉ có thể vào giảng viên A, hệ thống sẽ giữ chỗ A khi bạn đang xét vẫn có thể vào B. PPO học chính sách chọn hành động, còn DQN học giá trị của từng hành động. Hai mô hình được huấn luyện nối tiếp qua ba phiên bản. Em lưu mốc R4 cuối mỗi phiên bản, tổng cộng sáu checkpoint để đối chiếu.
+> Thứ ba về tối ưu phân bổ, từ ma trận điểm tương thích và chỉ tiêu, em đối chiếu phương pháp tối ưu tĩnh Exact Hungarian với hai mô hình học tăng cường Maskable PPO và Masked DQN trong mô hình quá trình quyết định Markov (MDP).
 
-## Slide 6 · 3:00–3:30 · Bố cục và kiến trúc
+---
 
-> Báo cáo có năm chương, từ hiện trạng và cơ sở lý thuyết đến phương pháp, thiết kế và thực nghiệm. Trên sơ đồ, mô hình được huấn luyện ngoại tuyến. Khi vận hành, giao diện gọi FastAPI để quản lý hồ sơ, nguyện vọng và chạy bộ phân bổ với mô hình đã đóng gói. Cơ sở dữ liệu lưu trạng thái theo học kỳ và lịch sử công bố, để khoa xem lại phương án đã dùng.
+## Slide 5 · 2:05–3:00 · Phương pháp phân bổ chi tiết
 
-## Slide 7 · 3:30–4:00 · Ba vai trò
-
-> Sinh viên khai hồ sơ, xem lý do gợi ý và gửi tối đa ba nguyện vọng. Giảng viên xem hồ sơ, phản hồi theo chỉ tiêu và theo dõi các mốc khóa luận. Trưởng khoa quản lý danh sách, so sánh phương án và chốt kết quả. Bốn mô-đun hỗ trợ quy trình này là chuẩn hóa hồ sơ, ma trận kỹ năng giảng viên, trợ lý RAG có kiểm soát và bộ đối sánh ba thuật toán. Em xin chuyển sang demo.
-
-## Slide 8 · 4:00–5:05 · Demo sinh viên và giảng viên
-
-*4:00–4:40. Chuyển sang trình duyệt, mở Nguyễn Minh Anh đã có hồ sơ. Chỉ phần trước/sau, một gợi ý kèm nhãn và danh sách nguyện vọng. Nếu phản hồi nhanh, bấm “Hồ sơ của em hợp ai?” và chỉ nguồn. Dành nút thử Guardrail cho lúc tập hoặc khi hội đồng hỏi thêm.*
-
-> Đây là hồ sơ đã chuẩn bị của một sinh viên. Từ mô tả ban đầu, UniMatch tạo tên đề tài, tóm tắt và nhãn kỹ năng để giảng viên đọc nhanh. Khi xem gợi ý, sinh viên thấy cả điểm E4 và căn cứ chuyên môn, chẳng hạn nhãn xử lý ngôn ngữ hoặc RAG. Sinh viên có thể gửi tối đa ba nguyện vọng. Trợ lý học vụ bên cạnh dùng nguồn đã lập chỉ mục để trả lời và dẫn nguồn khi có căn cứ.
-
-*4:40–5:05. Chuyển sang giảng viên có yêu cầu chờ, mở hồ sơ và bấm **Nhận hướng dẫn** trên dữ liệu demo. Chỉ trạng thái đã nhận.*
-
-> Ở cổng giảng viên, em mở một nguyện vọng đang chờ và xác nhận nhận hướng dẫn. Hệ thống ghi nhận cặp này và rút những nguyện vọng còn chờ của cùng sinh viên. Khi trưởng khoa chạy phân bổ tự động, thuật toán sẽ giữ cặp đã được xác nhận.
-
-## Slide 9 · 5:05–6:00 · Demo trưởng khoa
-
-*Chuyển vai trò trưởng khoa. Chỉ danh sách 8 sinh viên. Khóa nguyện vọng nếu kỳ đang mở và chạy so sánh. Nếu đến 5:40 bảng chưa hiện, dùng ảnh trên slide. Sau khi thấy bảng, chỉ một cặp đã nhận và khu vực lưu nháp/công bố. Quay lại slide 10 ở 6:00.*
-
-> Đây là kỳ demo với tám sinh viên. Sau khi khóa nguyện vọng, trưởng khoa có thể so sánh Hungarian, PPO và DQN trên cùng đầu vào. Em kiểm tra cặp vừa được nhận ở bước trước khi xem các phương án.
+> Cụ thể, với Exact Hungarian, em dùng toàn bộ ma trận điểm và chỉ tiêu để tìm phương án có tổng điểm mục tiêu cao nhất. Đây là mốc cận trên tĩnh để đối chiếu cho hai mô hình học tăng cường.
 >
-> Sau đó trưởng khoa chọn phương án để rà soát. Hệ thống ghi lịch sử chỉnh sửa, và khi công bố ngoại lệ, trưởng khoa phải nhập lý do. Kết quả chính thức sẽ hiện ở cổng sinh viên và có thể xuất Excel hoặc CSV. Em xin chuyển sang tập đánh giá của khóa luận, gồm 19 hồ sơ.
-
-## Slide 10 · 6:00–6:55 · Kết quả thực nghiệm
-
-> Trên tập ngoài 2025.3, Hungarian và sáu checkpoint RL đều phân bổ đủ 19 trên 19 sinh viên, với không vi phạm các ràng buộc được hậu kiểm. Hungarian đạt điểm mục tiêu trung bình 0,1388. PPO V2-R4 tốt nhất trong nhóm RL theo điểm mục tiêu, đạt 0,1130, tương đương khoảng 81,4 phần trăm điểm của Hungarian.
+> Với PPO và DQN, mỗi bước hệ thống xét một sinh viên trên không gian trạng thái 420 chiều mô tả hồ sơ, điểm tương thích, nguyện vọng và số chỗ còn lại của 17 giảng viên. Để đảm bảo 0 vi phạm ràng buộc, em dùng mặt nạ hành động bốn lớp có kiểm tra nhìn trước *(look-ahead)*: chẳng hạn, nếu sinh viên đang xét có thể chọn thầy A hoặc thầy B, còn bạn phía sau chỉ có thể vào thầy A, mặt nạ hành động sẽ giữ lại chỗ cuối của thầy A cho bạn phía sau.
 >
-> Nếu nhìn nhóm có điểm tương thích thấp, PPO V3-R4 có P10 cao nhất trong nhóm RL, đạt 0,0665. Hai checkpoint dẫn đầu theo hai tiêu chí khác nhau. Kết quả này ủng hộ việc dùng Hungarian khi đã có đầy đủ dữ liệu của đợt và mục tiêu là tối đa tổng điểm. Ở phần kiểm thử phần mềm, lần chạy được ghi trên slide có 668 ca đạt, 4 ca bỏ qua và 1 ca lỗi ở bộ kiểm thử RL.
+> Về huấn luyện, em áp dụng học tăng cường liên tục: mô hình V2 học nối tiếp từ V1 và V3 học nối tiếp từ V2, dùng chung cấu trúc mạng và `seed` để đối chiếu công bằng. Trong mỗi kỳ đều đi qua bốn vòng từ R1 đến R4: R1 khởi tạo hoặc kế thừa từ kỳ trước; R2 tích hợp thêm tín hiệu nguyện vọng sinh viên; R3 tích hợp tín hiệu tiếp nhận hướng dẫn từ dữ liệu lịch sử; và R4 là mốc chốt cuối kỳ để đóng gói 6 checkpoint đánh giá — còn việc đưa thêm nhật ký duyệt trực tiếp và điểm bảo vệ thực tế vào vòng R4 là phần em định hướng cho giai đoạn phát triển tiếp theo.
 
-## Slide 11 · 6:55–7:25 · Kết luận
+---
 
-> Kết quả chính của đề tài là cổng phân bổ cho ba vai trò và một cách đối chiếu thuật toán trên cùng dữ liệu, cùng ràng buộc. Hiện tập ngoài có 19 hồ sơ hồi cứu và kết quả dựa trên một seed. Bước tiếp theo của em là thu hồ sơ trước lúc phân công, ghi nhận chỉ tiêu và phản hồi thật, rồi đánh giá qua nhiều kỳ và nhiều seed với chuyên gia của khoa.
+## Slide 6 · 3:00–3:35 · Kiến trúc & Công nghệ hệ thống UniMatch
+
+> Chuyển sang phần ba về kiến trúc hệ thống, sản phẩm thực tế và kết quả thực nghiệm. Trên sơ đồ bên trái, hệ thống tách biệt hoàn toàn giai đoạn huấn luyện ngoại tuyến em vừa trình bày ở slide trước với tầng phục vụ trực tuyến. Các checkpoint R4 và bộ TF-IDF được đóng gói cố định; khi vận hành, giao diện web của ba vai trò gọi qua `FastAPI` để xử lý nghiệp vụ, chạy lõi phân bổ Hungarian, PPO, DQN và lưu toàn bộ trạng thái theo từng học kỳ vào cơ sở dữ liệu.
+>
+> Ở cột bên phải, hệ thống được xây dựng bằng `FastAPI`, `PyTorch`, `Stable-Baselines3`, `SciPy` trên giao diện web thuần gọn nhẹ, hỗ trợ đóng gói `Docker` và có chế độ chạy cục bộ khi không kết nối API mô hình ngôn ngữ bên ngoài. Về nghiệp vụ, hệ thống tách quyền rõ ba vai trò, bảo toàn các cặp giảng viên đã nhận trước, cho phép lưu nháp và bắt buộc ghi lý do kèm lịch sử phiên bản khi chỉnh sửa ngoại lệ.
+
+---
+
+## Slide 7 · 3:35–4:10 · Nội dung thực hiện: 3 Vai trò & 4 Mô-đun chính
+
+> Từ kiến trúc đó, quy trình trên UniMatch được khép kín qua ba vai trò nối tiếp nhau. Đầu tiên, **Sinh viên** làm khảo sát năng lực, chuẩn hóa đề tài, xem gợi ý giảng viên với ngưỡng 15 phần trăm, gửi tối đa ba nguyện vọng và hỏi đáp với trợ lý học thuật. Tiếp theo, **Giảng viên** lọc và đọc hồ sơ đã chuẩn hóa, duyệt nhận hướng dẫn theo hạn ngạch cá nhân và theo dõi ba mốc khóa luận. Cuối cùng, **Trưởng khoa** nhập danh sách CSV, khóa nguyện vọng, chạy đối sánh ba thuật toán và công bố kết quả.
+>
+> Bên dưới là bốn mô-đun kỹ thuật cốt lõi vận hành quy trình này: chuẩn hóa hồ sơ lai kết hợp LLM và bộ taxonomy; ma trận kỹ năng chuẩn hóa cho 17 giảng viên; trợ lý RAG bốn lớp Guardrails kết hợp BM25, E4 và RRF để chặn hỏi ngoài lề hay viết hộ và luôn trích dẫn nguồn; cùng mô-đun đối sánh song song Hungarian, PPO và DQN. Ngay sau đây, em xin minh họa trực tiếp luồng hoạt động trên sản phẩm.
+
+---
+
+## Slide 8 · 4:10–5:15 · Demo trực tiếp: Cổng Sinh viên & Cổng Giảng viên
+
+*(Thao tác song song trên trình duyệt; nếu mạng chậm hoặc không mở live thì chỉ trực tiếp hai ảnh chụp trên slide.)*
+
+> Đầu tiên là **Chặng 1 ở cổng Sinh viên**. Sau khi sinh viên nhập ý tưởng đề tài bằng văn nói tự do, hệ thống chuẩn hóa thành tên đề tài, tóm tắt và các nhãn kỹ năng học thuật chuẩn. Từ đó, hệ thống xếp hạng giảng viên theo điểm tương thích E4 kèm giải thích các kỹ năng trùng khớp để sinh viên chọn tối đa ba nguyện vọng. Ở khung trợ lý RAG bên cạnh, khi hỏi câu đúng phạm vi như *“Hồ sơ của em hợp ai?”*, trợ lý trả lời kèm nguồn kiểm chứng; còn khi thử câu hỏi ngoài lề, lớp Guardrail lập tức từ chối.
+>
+> Tiếp theo sang **Chặng 2 ở cổng Giảng viên**. Giảng viên có thể lọc sinh viên theo tên, kỹ năng và xem điểm E4 tương ứng. Khi giảng viên bấm **Nhận hướng dẫn**, hệ thống ghi nhận cặp này và tự động rút các nguyện vọng đang chờ khác của sinh viên đó; đồng thời giữ nguyên cặp đã nhận làm ràng buộc cứng khi Trưởng khoa chạy phân bổ toàn đợt.
+
+---
+
+## Slide 9 · 5:15–6:05 · Demo trực tiếp: Cổng Trưởng khoa
+
+> Sang **Chặng 3 ở cổng Trưởng khoa**. Đầu tiên ở bước quản trị đầu vào, Trưởng khoa theo dõi tiến độ hồ sơ của danh sách tám sinh viên nhập từ CSV cùng ma trận kỹ năng của 17 giảng viên.
+>
+> Bước thứ hai, sau khi khóa nộp nguyện vọng, Trưởng khoa chạy song song ba thuật toán Hungarian, PPO và DQN trên cùng danh sách và chỉ tiêu, trong đó các cặp giảng viên đã nhận trước được giữ nguyên hoàn toàn.
+>
+> Bước thứ ba và thứ tư, nếu cần điều chỉnh thủ công ở trường hợp ngoại lệ, hệ thống bắt buộc nhập lý do giải trình và lưu lịch sử phiên bản. Khi bấm công bố kết quả chính thức và xuất tệp Excel hoặc CSV, kết quả được đồng bộ ngay sang cổng Sinh viên cùng ba mốc theo dõi khóa luận. Sau phần sản phẩm, em xin trình bày kết quả thực nghiệm và kiểm thử hệ thống.
+
+---
+
+## Slide 10 · 6:05–6:55 · Kết quả thực nghiệm (2025.3) & Kiểm thử
+
+> Trên tập đánh giá ngoài kỳ `2025.3` gồm 19 sinh viên và 17 giảng viên, kết quả nổi bật đầu tiên là cả bảy phương án trên bảng — gồm `Hungarian`, ba checkpoint `PPO` và ba checkpoint `DQN` ở mốc `R4` — đều phân bổ đủ 19 trên 19 sinh viên với **0 vi phạm**.
+>
+> Xét theo điểm mục tiêu trung bình, **Exact Hungarian** đạt cao nhất là **0,1388**, đóng vai trò cận trên tối ưu tĩnh toàn cục. Trong nhóm học tăng cường, **PPO V2-R4** đạt cao nhất với **0,1130**, tương đương khoảng **81,4 phần trăm** điểm của Hungarian. Tuy nhiên, nếu nhìn sang cột **P10** — tức phân vị 10 phần trăm ở nhóm các cặp có điểm tương thích thấp — thì **PPO V3-R4** lại đạt cao nhất trong nhóm RL là **0,0665**, cho thấy việc học nối tiếp sang V3 giúp cải thiện vùng đáy dù điểm trung bình giảm nhẹ.
+>
+> Về kiểm thử phần mềm ở góc dưới phải, toàn bộ kiểm thử và build phía giao diện frontend đều đạt; phía backend `pytest` ghi nhận **668 trên 673** ca đạt, 4 ca bỏ qua liên quan môi trường PostgreSQL và 1 ca lỗi ở bài test RL độc lập, không ảnh hưởng tới luồng phục vụ trên web. Tiếp theo em xin trình bày phần kết luận và hướng phát triển.
+
+---
+
+## Slide 11 · 6:55–7:25 · Kết luận và Định hướng phát triển
+
+> Cuối cùng là phần bốn: **kết luận và hướng phát triển**. Về kết quả đạt được, khóa luận đã xây dựng hoàn chỉnh hệ thống **UniMatch** cho ba vai trò là Sinh viên, Giảng viên và Trưởng khoa, thay thế quy trình gửi biểu mẫu rời rạc bằng luồng xử lý tập trung, tích hợp chuẩn hóa hồ sơ và Trợ lý RAG có bốn lớp Guardrails.
+>
+> Về mặt thuật toán, cơ chế mặt nạ hành động bốn lớp và bước hậu kiểm giúp toàn bộ các phương án đều phân bổ đủ 100 phần trăm sinh viên với 0 vi phạm trên tập kiểm thử ngoài `2025.3`. Kết quả thực nghiệm cũng định lượng rõ khoảng cách giữa cận trên tối ưu tĩnh Hungarian đạt 0,1388 với PPO V2-R4 đạt khoảng 81,4 phần trăm, đồng thời cho thấy PPO V3-R4 cải thiện tốt hơn ở phân vị thấp P10. Bên cạnh đó, hệ thống tách riêng đề xuất tự động với quyết định công bố của Trưởng khoa và lưu đầy đủ lịch sử chỉnh sửa thủ công.
+>
+> Tuy vậy, khóa luận vẫn còn hai hạn chế là tập đánh giá ngoài hiện mới gồm 19 hồ sơ, chạy với một hạt giống ngẫu nhiên trên dữ liệu hồi cứu, và vòng R4 chưa có nhật ký duyệt thật cũng như điểm bảo vệ khóa luận. Trong hướng phát triển tiếp theo, em đặt mục tiêu thu thập hồ sơ sinh viên trước thời điểm phân công theo đúng chỉ tiêu thực tế của khoa, bổ sung nhật ký duyệt thật cùng điểm ba mốc và điểm bảo vệ vào chu trình học tăng cường, đồng thời đánh giá lặp với nhiều seed qua nhiều học kỳ liên tiếp cùng ý kiến chuyên gia.
+
+---
 
 ## Slide 12 · 7:25–7:35 · Kết thúc
 
-> Em xin cảm ơn thầy hướng dẫn và quý thầy cô trong Hội đồng đã lắng nghe. Em xin phép tiếp nhận câu hỏi và góp ý.
+> Em xin trân trọng cảm ơn thầy hướng dẫn **Nguyễn Quốc Thái** và Quý Thầy/Cô trong Hội đồng đã lắng nghe. Em xin phép tiếp nhận các ý kiến góp ý và câu hỏi phản biện từ Quý Thầy/Cô ạ.
 
 ## Tập demo và phương án dự phòng
 
