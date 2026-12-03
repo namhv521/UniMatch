@@ -32,6 +32,7 @@ const errors = {
   verified_advisor_knowledge_not_ready: 'Trợ lý chưa tải được nguồn giảng viên. Vui lòng thử lại.',
   assessment_incomplete: 'Hãy hoàn thành tất cả câu khảo sát và trắc nghiệm.',
   assessment_required: 'Hãy lưu khảo sát và trắc nghiệm kỹ năng trước.',
+  semester_student_not_found: 'Hồ sơ này không còn trong danh sách bạn được xem ở học kỳ hiện tại.',
   accepted_request_locked: 'Giảng viên đã nhận hướng dẫn. Nguyện vọng này đã được giữ chỗ.',
   request_already_rejected: 'Giảng viên đã từ chối yêu cầu này. Hãy chọn giảng viên khác.',
   pending_request_required: 'Yêu cầu đã thay đổi. Tải lại trang để xem trạng thái mới.',
@@ -570,7 +571,7 @@ function facultyApplicantRows(rows) {
     return `<article class="thesis-applicant">
       <div class="applicant-header">
         <div>
-          <h3>${esc(r.name)}${r.student_id ? ` · <small style="display:inline">${esc(r.student_id)}</small>` : ''}</h3>
+          <h3>${['pending', 'accepted'].includes(r.status) ? surveyButton(r.user_id, r.name) : esc(r.name)}${r.student_id ? ` · <small style="display:inline">${esc(r.student_id)}</small>` : ''}</h3>
           <p class="help" style="margin:2px 0 0">${r.rank ? `Nguyện vọng ưu tiên ${r.rank} · ` : ''}${statusNames[r.status]}</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center">
@@ -605,7 +606,7 @@ function facultyAssignedWorkspace(assignments) {
     return `<article class="thesis-applicant" style="background:var(--white)">
       <div class="applicant-header">
         <div>
-          <h3>${esc(student.student_name)}${student.student_id ? ` · ${esc(student.student_id)}` : ''}</h3>
+          <h3>${surveyButton(student.user_id, student.student_name)}${student.student_id ? ` · ${esc(student.student_id)}` : ''}</h3>
           <p class="help" style="margin:2px 0 0">Email: ${esc(student.email || 'Chưa cung cấp')} · SĐT: ${esc(student.phone || 'Chưa cung cấp')}</p>
         </div>
         ${outcome ? `<span class="thesis-confidence thesis-confidence-high">${esc(outcomeNames[outcome.rating] || outcome.rating)}</span>` : ''}
@@ -1066,7 +1067,7 @@ function comparison(proposal) {
         const label = passCount === cells.length ? 'Đạt ngưỡng cao' : passCount > 0 ? `${passCount}/${cells.length} đạt ngưỡng` : hasAnyScore ? 'Dưới ngưỡng' : 'Thiếu đặc trưng';
         const uniqueAdvisors = new Set(cells.map(c => c?.advisor_id).filter(Boolean)).size;
         return `<tr>
-          <th scope="row">${esc(row.student_name)}<small>${esc(row.student_id)} · ${row.accepted ? '✓ GV đã nhận trước' : row.submitted ? 'Đã nộp hồ sơ' : 'Từ CSV'}${row.formal_title ? ` · ${esc(row.formal_title.slice(0, 65))}` : ''}</small></th>
+          <th scope="row">${surveyButton(row.user_id, row.student_name)}<small>${esc(row.student_id)} · ${row.accepted ? '✓ GV đã nhận trước' : row.submitted ? 'Đã nộp hồ sơ' : 'Từ CSV'}${row.formal_title ? ` · ${esc(row.formal_title.slice(0, 65))}` : ''}</small></th>
           ${cells.map(c => `<td><strong>${esc(c?.advisor_name ?? '—')}</strong><small>${score(c?.score)}</small></td>`).join('')}
           <td><span class="thesis-confidence thesis-confidence-${tone}">${esc(label)}</span>${uniqueAdvisors > 1 ? '<small>Khác giảng viên giữa các mô hình</small>' : '<small>✓ Đồng thuận giảng viên</small>'}</td>
         </tr>`;
@@ -1081,8 +1082,68 @@ function tables(proposal) {
     ${proposal.status !== 'feasible' ? '<p class="status-error">Không thể phân công đủ với chỉ tiêu và các quyết định hiện tại. Hãy kiểm tra danh sách giảng viên tham gia.</p>' :
     `<div class="table-scroll" tabindex="0" role="region" aria-label="Kết quả phân công"><table><caption>Cặp sinh viên và giảng viên</caption>
       <thead><tr><th scope="col">Sinh viên</th><th scope="col">Giảng viên</th><th scope="col">Điểm phù hợp</th><th scope="col">Theo ngưỡng</th></tr></thead>
-      <tbody>${proposal.assignments.map(r => `<tr><th scope="row">${esc(r.student_name)}</th><td>${esc(r.advisor_name)}${r.accepted ? '<small>Đã nhận hướng dẫn</small>' : ''}</td>
+      <tbody>${proposal.assignments.map(r => `<tr><th scope="row">${surveyButton(r.user_id, r.student_name)}</th><td>${esc(r.advisor_name)}${r.accepted ? '<small>Đã nhận hướng dẫn</small>' : ''}</td>
       <td>${r.score == null ? '—' : percent(r.score)}</td><td>${confidenceLabel(r.score, FIXED_E4_THRESHOLD)}</td></tr>`).join('')}</tbody></table></div>`}`;
+}
+
+function surveyButton(userId, name) {
+  return userId ? `<button type="button" class="student-survey-link" data-student-survey="${esc(userId)}"
+    aria-haspopup="dialog" aria-label="Xem khảo sát của ${esc(name)}">${esc(name)}</button>` : esc(name);
+}
+
+function surveyDetails({student_id, survey, topic, normalized_skills, requests}) {
+  const topicFields = [
+    ['raw_title', 'Tên đề tài sinh viên nhập'],
+    ['raw_description', 'Mô tả sinh viên nhập'],
+    ['raw_background', 'Kinh nghiệm sinh viên khai'],
+    ['formal_title', 'Tên đề tài chuẩn hóa'],
+    ['formal_summary', 'Tóm tắt chuẩn hóa'],
+  ];
+  const entries = topicFields.filter(([key]) => topic[key]);
+  return `${student_id ? `<p class="help">Mã sinh viên ${esc(student_id)}</p>` : ''}
+    ${survey ? `<section aria-label="Kết quả khảo sát">
+      <h3>Kỹ năng và bài làm đã nộp</h3>
+      ${survey.major ? `<p>Ngành học · ${esc(majors[survey.major])}</p>` : ''}
+      ${survey.orientation ? `<p>Định hướng · ${esc(orientations[survey.orientation])}</p>` : ''}
+      <p class="help">Mở từng kỹ năng để xem mức tự đánh giá, số câu đúng và bài làm. Điểm phù hợp E4 được tính riêng cho từng cặp sinh viên và giảng viên.</p>
+      ${survey.skills.map(skill => `<details class="student-survey-skill">
+        <summary><strong>${esc(skill.label)}</strong><span class="help">${esc(skillNames[skill.status])} · ${esc(skill.correct)}/${esc(skill.total)} câu đúng</span></summary>
+        <p>Mức tự đánh giá · ${esc(levels[skill.level])} (${esc(skill.level)}/${esc(survey.max_level)})</p>
+        ${skill.tools.length ? `<p>Công cụ đã chọn · ${esc(skill.tools.join(', '))}</p>` : ''}
+        ${skill.questions.length ? `<ol class="student-survey-answers">${skill.questions.map(q => `<li>
+          <strong>${esc(q.prompt)}</strong>
+          <p>${esc(q.selected)} <span class="thesis-confidence thesis-confidence-${q.correct ? 'high' : 'review'}">${q.correct ? 'Đúng' : 'Sai'}</span></p>
+        </li>`).join('')}</ol>` : '<p class="help">Hồ sơ này chưa có chi tiết từng câu trả lời.</p>'}
+      </details>`).join('')}
+    </section>` : '<p class="empty-state">Sinh viên chưa nộp khảo sát kỹ năng trực tuyến trong kỳ này.</p>'}
+    ${entries.length || normalized_skills.length ? `<section aria-label="Hồ sơ đề tài"><h3>Hồ sơ đề tài</h3>
+      <dl>${entries.map(([key, label]) => `<dt>${label}</dt><dd>${esc(topic[key])}</dd>`).join('')}</dl>
+      ${normalized_skills.length ? `<p>Kỹ năng chuẩn hóa · ${esc(normalized_skills.join(', '))}</p>` : ''}
+    </section>` : ''}
+    <section aria-label="Nguyện vọng"><h3>Nguyện vọng gửi giảng viên</h3>
+      ${requests.length ? `<ul class="thesis-skills">${[...requests].sort((a, b) => (a.rank ?? 4) - (b.rank ?? 4)).map(r => `<li>
+        <strong>${r.rank ? `Ưu tiên ${esc(r.rank)} · ` : ''}${esc(advisorName(r.advisor_id))}</strong>
+        <span>${esc(statusNames[r.status])}</span>
+      </li>`).join('')}</ul>` : '<p class="help">Chưa gửi nguyện vọng trong kỳ này.</p>'}
+    </section>`;
+}
+
+async function openStudentSurvey(button) {
+  const dialog = $('student-survey-dialog');
+  const body = $('student-survey-body');
+  const title = $('student-survey-title');
+  title.textContent = `Khảo sát của ${button.textContent.trim()}`;
+  const loading = document.createElement('p');
+  loading.setAttribute('role', 'status');
+  loading.textContent = 'Đang tải khảo sát…';
+  body.replaceChildren(loading);
+  dialog.showModal();
+  try {
+    const result = await api(`/students/${encodeURIComponent(button.dataset.studentSurvey)}/survey`);
+    if (dialog.open && loading.isConnected) body.innerHTML = surveyDetails(result);
+  } catch (error) {
+    if (dialog.open && loading.isConnected) loading.textContent = error.message;
+  }
 }
 
 async function refresh() {
@@ -1197,6 +1258,8 @@ content.addEventListener('input', event => {
 });
 
 content.addEventListener('click', async event => {
+  const survey = event.target.closest?.('[data-student-survey]');
+  if (survey && (user?.role === 'dean' || user?.role === 'faculty')) return openStudentSurvey(survey);
   if (event.target.closest?.('[data-fill-colloquial-sample]')) {
     const form = content.querySelector('form[data-action="normalize"]');
     if (form) {
@@ -1559,11 +1622,13 @@ if (user) {
 }
 
 async function pollWorkspace() {
-  if (!state || document.hidden || saving || manualDirty || user.role !== 'student' && content.contains(document.activeElement)) return;
+  const surveyDialog = $('student-survey-dialog');
+  if (!state || document.hidden || saving || manualDirty || surveyDialog.open
+      || user.role !== 'student' && content.contains(document.activeElement)) return;
   const previous = state;
   try {
     const latest = await api();
-    if (saving || manualDirty || state !== previous || user.role !== 'student' && content.contains(document.activeElement)
+    if (saving || manualDirty || surveyDialog.open || state !== previous || user.role !== 'student' && content.contains(document.activeElement)
         || JSON.stringify(previous) === JSON.stringify(latest)) return;
     state = latest;
     $('thesis-period').textContent = `Học kỳ ${cleanSemester(latest.semester)}${latest.published ? ' · Đã công bố chính thức' : ' · Đang điều phối'}`;

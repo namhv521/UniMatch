@@ -28,6 +28,9 @@ def test_dean_csv_intake_locks_preferences_and_revokes_publication(service, tmp_
     assert outsider.post(base + '/roster', json={'csv_text': csv}).status_code == 403
     assert dean.post(base + '/roster', json={'csv_text': csv + 'S2,Other,student@example.test,\n'}).status_code == 422
     assert dean.post(base + '/roster', json={'csv_text': csv}).status_code == 200
+    student_id = dean.get(base).json()['roster_preview'][0]['user_id']
+    assert dean.get(f'{base}/students/{student_id}/survey').json()['survey'] is None
+    assert dean.get(f'{base}/students/unknown/survey').status_code == 404
     assert student.get(base).json()['in_roster'] is True
     assert outsider.get(base).json()['in_roster'] is False
     assert outsider.post(base + '/choice', json={'advisor_ids': ['a']}).status_code == 409
@@ -47,6 +50,8 @@ def test_dean_csv_intake_locks_preferences_and_revokes_publication(service, tmp_
     assert dean.post(base + '/proposal', json={'advisor_ids': ['a']}).status_code == 200
     assert faculty.get(base).json()['assignments'] == []
     assert dean.post(base + '/publish', json={'id': 'sealed', 'algorithm': 'dqn'}).status_code == 200
+    assigned_survey = faculty.get(f'{base}/students/{student_id}/survey')
+    assert assigned_survey.status_code == 200 and assigned_survey.json()['survey'] is None
     assert faculty.get(base).json()['assignments'][0]['phone'] == '0912345678'
     assert student.get(base).json()['assignment']['advisor_id'] == 'a'
     assert faculty.post(base + '/revoke', json={}).status_code == 403
@@ -86,6 +91,7 @@ def test_role_assessment_and_ranked_preferences(service, tmp_path, monkeypatch):
     monkeypatch.setenv('UNIMATCH_AUTH_DB', str(tmp_path / 'portal.sqlite3'))
     monkeypatch.setenv('UNIMATCH_THESIS_SEMESTER', 'fixture-ranked')
     monkeypatch.setenv('UNIMATCH_ROLE_ROSTER', json.dumps({
+        'github:dean': {'role': 'dean'},
         'github:a': {'role': 'faculty', 'advisor_id': 'a'},
         'github:b': {'role': 'faculty', 'advisor_id': 'b'},
         'github:c': {'role': 'faculty', 'advisor_id': 'c'},
@@ -96,7 +102,7 @@ def test_role_assessment_and_ranked_preferences(service, tmp_path, monkeypatch):
         cookie = app.state.portal_store.create_session('github', subject, subject)
         return TestClient(app, cookies={'unimatch_session': cookie})
 
-    student, a, b, c = map(account, ['student', 'a', 'b', 'c'])
+    student, a, b, c, dean = map(account, ['student', 'a', 'b', 'c', 'dean'])
     base = '/api/thesis'
     tracks = student.get(base).json()['assessment']
     assert len(tracks) == 22
@@ -114,11 +120,28 @@ def test_role_assessment_and_ranked_preferences(service, tmp_path, monkeypatch):
     assert student.get(base).json()['topic_description'] == ''
     assert student.post(base + '/topic', json={'topic_description': 'Topic draft'}).status_code == 200
     applicant = c.get(base).json()['requests'][0]
+    survey_url = f"{base}/students/{applicant['user_id']}/survey"
+    assert student.get(survey_url).status_code == 403
+    faculty_review = c.get(survey_url)
+    assert faculty_review.status_code == 200
+    assert faculty_review.json()['requests'] == [{'advisor_id': 'c', 'rank': 1, 'status': 'pending'}]
+    review = dean.get(survey_url)
+    assert review.status_code == 200 and 'no-store' in review.headers['Cache-Control']
+    survey = review.json()['survey']
+    assert survey['orientation'] == 'idea' and survey['max_level'] == 4
+    skill = survey['skills'][0]
+    prompt, options, correct = TRACKS[key]['questions'][0]
+    assert skill['level'] == 4 and skill['tools'] == ['Jira']
+    assert skill['questions'][0] == {'prompt': prompt, 'selected': options[correct], 'correct': True}
+    assert faculty_review.json()['survey'] == survey
+    assert any(item['rank'] == 1 and item['advisor_id'] == 'c' for item in review.json()['requests'])
     assert applicant['rank'] == 1 and applicant['topic_description'] == 'Topic draft'
     assert a.get(base).json()['requests'][0]['rank'] == 2
     assert b.get(base).json()['requests'][0]['rank'] == 3
     decision = {'user_id': applicant['user_id'], 'decision': 'accepted'}
     assert a.post(base + '/decision', json=decision).status_code == 200
+    assert a.get(survey_url).status_code == 200
+    assert c.get(survey_url).status_code == 404
     assert b.post(base + '/decision', json=decision).status_code == 409
     assert b.get(base).json()['requests'] == []
     assert c.get(base).json()['requests'] == []
@@ -217,11 +240,15 @@ def test_semester_flow_is_scoped_and_preserves_accepted_places(service, tmp_path
     a_state = a.get('/api/thesis').json()
     assert a_state['student_count'] == 2
     request = a_state['requests'][0]
+    survey_url = f"/api/thesis/students/{request['user_id']}/survey"
+    assert a.get(survey_url).status_code == 200
+    assert b.get(survey_url).status_code == 404
     assert b.get('/api/thesis').json()['requests'] == []
     assert 'answers' not in request
     decision = {'user_id': request['user_id'], 'decision': 'accepted'}
     assert b.post('/api/thesis/decision', json=decision).status_code == 409
     assert a.post('/api/thesis/decision', json={**decision, 'decision': 'rejected'}).status_code == 200
+    assert a.get(survey_url).status_code == 404
     assert student.post('/api/thesis/choice', json={'advisor_id': 'a'}).status_code == 409
     contact = {'email': 'student@example.test', 'phone': '+84 912 345 678'}
     assert student.post('/api/thesis/choice', json={'advisor_ids': ['b'], 'contact': contact}).status_code == 200

@@ -19,7 +19,7 @@ from starlette.concurrency import run_in_threadpool
 from . import thesis_history
 from .advisor_skills import enrich_advisors, export_advisor_skills_csv, save_advisor_skills_csv
 from .email_auth import normalized_email
-from .thesis_assessment import ASSESSMENT_VERSION, assess, public_assessment, scoring_row
+from .thesis_assessment import ASSESSMENT_VERSION, assess, public_assessment, review_assessment, scoring_row
 from .thesis_intake import compare_models, load_intake, read_roster, semester_students
 
 MILESTONE_DEFS = (
@@ -818,6 +818,44 @@ def install_thesis(router, app, store, authenticated, check_origin):
                 'Cache-Control': 'private, no-store',
             },
         )
+
+    @router.get('/api/thesis/students/{user_id}/survey')
+    def student_survey(user_id: str, request: Request):
+        user = authenticated(request)
+        if user['role'] not in ('dean', 'faculty'):
+            raise HTTPException(403, 'role_required')
+        with term() as (db, state):
+            roster, _ = load_intake(db, semester)
+            if roster is not None and user_id not in roster:
+                raise HTTPException(404, 'semester_student_not_found')
+            advisor_id = user.get('advisor_id') if user['role'] == 'faculty' else None
+            if user['role'] == 'faculty' and not advisor_id:
+                raise HTTPException(409, 'advisor_account_unassigned')
+            requests = load_requests(db, user_id=user_id, advisor_id=advisor_id)
+            if advisor_id:
+                published = json.loads(state['published']) if state['published'] else {}
+                assigned = any(item['user_id'] == user_id and item['advisor_id'] == advisor_id
+                               for item in published.get('assignments', []))
+                if not assigned and not any(item['status'] in ('pending', 'accepted') for item in requests):
+                    raise HTTPException(404, 'semester_student_not_found')
+            row = db.execute('SELECT s.profile,u.name FROM thesis_students s JOIN users u ON u.id=s.user_id '
+                             'WHERE s.semester=? AND s.user_id=?', (semester, user_id)).fetchone()
+            if roster is None and row is None:
+                raise HTTPException(404, 'semester_student_not_found')
+            entry = (roster or {}).get(user_id, {})
+            profile = json.loads(row['profile']) if row else {}
+            dossier = load_dossier(db, user_id) or {}
+            result = {
+                'name': entry.get('name') or (row['name'] if row else ''),
+                'student_id': entry.get('student_id'),
+                'survey': review_assessment(profile) if profile.get('skills') else None,
+                'topic': {key: dossier[key] for key in ('raw_title', 'raw_description', 'raw_background',
+                                                       'formal_title', 'formal_summary') if dossier.get(key)},
+                'normalized_skills': [skill['label'] for skill in dossier.get('normalized_skills', [])
+                                      if isinstance(skill, dict) and skill.get('label')],
+                'requests': [{key: item[key] for key in ('advisor_id', 'rank', 'status')} for item in requests],
+            }
+        return JSONResponse(result, headers={'Cache-Control': 'private, no-store'})
 
     @router.get('/api/thesis/history')
     def history(request: Request, before: int | None = Query(default=None, gt=0)):

@@ -21,7 +21,7 @@ const context = {console, URL, URLSearchParams, Set, Map, Object, Number, Date, 
 const thesisSource = (await readFile(new URL('../../frontend/thesis.js', import.meta.url), 'utf8')).replace(/^import .*;\r?\n/gm, '');
 await vm.runInNewContext(`(async () => {${thesisSource}
   globalThis.test = {studentView, facultyView, deanView, filteredFacultyRequests, deanRosterRows, manualAllocation,
-    rememberManualDraft, pollWorkspace,
+    rememberManualDraft, pollWorkspace, tables, surveyDetails, facultyApplicantRows, facultyAssignedWorkspace,
     state(value) {state = value;}, user(value) {user = value;},
     selected(value) {selected = value;},
     catalog(value) {catalog = value;}, facultyFilter(search, status) {facultySearch = search; facultyStatus = status;},
@@ -36,6 +36,13 @@ const roster = [{student_id: 'reason', name: 'Sinh viên', user_id: 'u1', submit
 const dean = {roster_loaded: true, roster_preview: roster, student_count: 1, preferences_closed: false,
   manual: null, manual_quotas: [{advisor_id: 'a', total: 1}], accepted_assignments: {}, proposal: null, published: false};
 api.state(dean);
+assert.match(api.tables({quotas: [], status: 'feasible', assignments: [{user_id: 'u1', student_name: 'An'}]}),
+  /data-student-survey="u1"[\s\S]*Xem khảo sát của An/);
+assert.match(api.surveyDetails({survey: null, topic: {}, normalized_skills: [], requests: []}), /chưa nộp khảo sát/);
+assert.match(api.surveyDetails({topic: {}, normalized_skills: [], requests: [], survey: {max_level: 4, skills: [{
+  label: 'Phân tích', level: 3, status: 'strong', correct: 1, total: 1, tools: [],
+  questions: [{prompt: 'Câu hỏi', selected: '<lựa chọn>', correct: true}],
+}]}}), /&lt;lựa chọn&gt;[\s\S]*Đúng/);
 const selects = [{name: 'reason', value: 'b'}];
 const form = {querySelector: () => ({value: 'Đổi theo đề nghị'}), querySelectorAll: () => selects};
 content.querySelector = selector => selector === '[data-action="manual"]' ? form : null;
@@ -54,6 +61,9 @@ api.facultyFilter('bình', 'accepted');
 assert.equal(api.filteredFacultyRequests().length, 1);
 assert.match(api.facultyView(), /1 đã nhận · 1 đã phân công chính thức/);
 assert.match(api.facultyView(), /Xuất danh sách nhóm CSV/);
+assert.match(api.facultyApplicantRows(faculty.requests), /data-student-survey="u1"[\s\S]*Xem khảo sát của An/);
+assert.doesNotMatch(api.facultyApplicantRows([{...faculty.requests[0], status: 'rejected'}]), /data-student-survey/);
+assert.match(api.facultyAssignedWorkspace([{user_id: 'u3', student_name: 'Lan'}]), /data-student-survey="u3"[\s\S]*Xem khảo sát của Lan/);
 api.state({...dean, roster_preview: [...roster, {...roster[0], student_id: 'S2', incomplete_reasons: []}]});
 api.rosterFilter('', 'incomplete');
 assert.equal(api.deanRosterRows().length, 1);
